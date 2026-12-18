@@ -9,6 +9,7 @@ namespace Basicrum\WP\Tests\Unit;
 
 use Basicrum\WP\Assets;
 use Basicrum\WP\ConsentIntegration;
+use Basicrum\WP\Helpers;
 use Basicrum\WP\Tests\TestCase;
 use Brain\Monkey\Functions;
 
@@ -244,7 +245,9 @@ class AssetsTest extends TestCase {
 		$this->assertStringContainsString( '"p_gen":"wp"', $captured_js );
 		$this->assertStringContainsString( '"brum_site_id":"550e8400-e29b-41d4-a716-446655440000"', $captured_js );
 		$this->assertStringContainsString( 'beacon.example.com/catcher', $captured_js );
-		$this->assertStringContainsString( 'boomerang-1.850.60.cutting-edge.basicrum.3.min.js', $captured_js );
+		$bundle = 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js';
+		$this->assertFileExists( Helpers::get_asset_path( $bundle ) );
+		$this->assertStringContainsString( 'w.BOOMR.url = ' . wp_json_encode( Helpers::get_asset_url( $bundle ) ) . ';', $captured_js );
 		$this->assertStringContainsString( 'w.BOOMR.requireBodyForIframe = true;', $captured_js );
 		$this->assertStringContainsString( 'w.basicrumBoomerangConfig = ', $captured_js );
 		$this->assertStringContainsString( '"instrument_xhr": false', $captured_js );
@@ -252,7 +255,7 @@ class AssetsTest extends TestCase {
 		$this->assertStringContainsString( 'timer: null', $captured_js );
 		$this->assertStringContainsString( 'this.timer = w.setTimeout(', $captured_js );
 		$this->assertStringContainsString( 'this.timer = null;', $captured_js );
-		$this->assertStringContainsString( 'if (w.basicRumConsentWithdrawn) { return; }', $captured_js );
+		$this->assertStringContainsString( 'if (w.basicrumConsentWithdrawn) { return; }', $captured_js );
 	}
 
 	/**

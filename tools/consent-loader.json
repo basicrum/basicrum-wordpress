@@ -1,4 +1,5 @@
 {
   "source": "https://github.com/basicrum/basicrum-magento-2/blob/7b3d5a48cc230d779b18dad1dd5b1e1cb0a96aa0/view/frontend/web/js/loaders/consent-boomerang-loader-v1-16.js",
-  "consentLoaderSha256": "ead876b002282a1eda63be5dfcd0e2b62d30edd2e454f82e3e31fb4e5a5a8fd5"
+  "sourceSha256": "ead876b002282a1eda63be5dfcd0e2b62d30edd2e454f82e3e31fb4e5a5a8fd5",
+  "consentLoaderSha256": "5315919471730f852842f903d447f6c19917d9fb3b6a04a3c8a1bcb7374b08e2"
 }

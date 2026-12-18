@@ -33,11 +33,10 @@ WooCommerce order keys (`?key=wc_order_...`) and search terms (`?s=...`).
 
 ## 2. Fix the consent opt-out race before Boomerang executes (COOKIE-07)
 
-`OPT_OUT_BASICRUM_LOADER_WRAPPER()` only disables an already-executed Boomerang
-and records no opted-out state. Withdrawal while `boomerang.js` is still
-downloading is a near no-op: the script arrives, auto-initializes from the
-still-present `window.basicRumBoomerangConfig`, recreates the RT cookie, and
-beacons until reload.
+In the audited version, `OPT_OUT_BASICRUM_LOADER_WRAPPER()` only disabled
+Boomerang after it had executed. If a visitor withdrew consent while
+`boomerang.js` was downloading, the script still initialized from the
+configuration on `window`, recreated the RT cookie and sent beacons until reload.
 
 - [ ] Make opt-out clear or neutralize the pending config and set a flag the
   bundle's init glue checks before `BOOMR.init()`.

@@ -11,10 +11,10 @@ const {
 const [ STANDARD_LOADER_PATH ] = STANDARD_LOADERS;
 const [ CONSENT_LOADER_PATH ] = CONSENT_LOADERS;
 
-test( 'consent loader matches the pinned Magento 2 source', () => {
+test( 'WordPress consent loader matches its pinned checksum', () => {
 	const pin = require( '../../tools/consent-loader.json' );
 	const digest = createHash( 'sha256' ).update( fs.readFileSync( CONSENT_LOADER_PATH ) ).digest( 'hex' );
-	expect( digest, 'Refresh the shared loader from ' + pin.source ).toBe( pin.consentLoaderSha256 );
+	expect( digest, 'Review the WordPress loader against ' + pin.source ).toBe( pin.consentLoaderSha256 );
 } );
 
 test( 'consent wrapper contains the standard loader without modifying it', () => {
@@ -96,7 +96,7 @@ for ( const loaderPath of CONSENT_LOADERS ) {
 			} );
 			await page.clock.fastForward( 1500 );
 			expect( await page.evaluate( () => ( {
-				withdrawn: window.basicRumConsentWithdrawn,
+				withdrawn: window.basicrumConsentWithdrawn,
 				timer: window.BOOMR.plugins.WaitAfterOnload.timer,
 				sent: window.delayedBeaconSent,
 			} ) ) ).toEqual( { withdrawn: true, timer: null, sent: false } );
@@ -112,7 +112,7 @@ for ( const loaderPath of CONSENT_LOADERS ) {
 			} );
 			await harness.load( loaderPath );
 			await page.evaluate( () => window.OPT_OUT_BASICRUM_LOADER_WRAPPER() );
-			expect( await page.evaluate( () => window.basicRumConsentWithdrawn ) ).toBeUndefined();
+			expect( await page.evaluate( () => window.basicrumConsentWithdrawn ) ).toBeUndefined();
 
 			expect( await harness.state() ).toMatchObject( {
 				executionCount: 0,

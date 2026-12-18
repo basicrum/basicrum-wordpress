@@ -61,20 +61,20 @@ See [AGENTS.md](AGENTS.md) for repository invariants, the complete check suite, 
 
 ## Boomerang and shared loaders
 
-WordPress bundles Boomerang `1.850.60+basicrum.3` and both v16 loaders from
+WordPress bundles Boomerang `1.850.60+basicrum.3` and adapts both v16 loaders from
 [Basicrum Magento 2 0.1.3](https://github.com/basicrum/basicrum-magento-2/releases/tag/0.1.3).
-The plugin sets `window.basicrumBoomerangConfig` before the loader runs. If a
-custom script sets `window.basicRumBoomerangConfig`, update it to the new
-spelling. Purge cached HTML and scripts together after upgrading.
+The plugin sets `window.basicrumBoomerangConfig` before the loader runs.
+Custom scripts must use the same lowercase `basicrum` prefix. Purge cached
+HTML and scripts together after upgrading.
 
-The [source and SHA-256](tools/consent-loader.json) pin the shared wrapper
-maintained in `basicrum-magento-2`. WordPress ships its own readable and
-minified copies. The WordPress adapters still choose when to call the
-opt-in and opt-out callbacks. When delayed collection is enabled, the inline
-plugin exposes its pending timer so withdrawal can cancel it.
+The [loader checksums](tools/consent-loader.json) identify the Magento source
+and the WordPress copy. The only change to the readable loaders is the
+spelling of `window.basicrumConsentWithdrawn`. The consent wrapper sets this
+flag on withdrawal so the iframe fallback and delayed beacon stay cancelled.
 
 Make shared changes in Magento 2. Copy both readable loaders from the same
-release under `view/frontend/web/js/loaders/`, update the pin and run
+release under `view/frontend/web/js/loaders/`, check the withdrawal flag
+against the inline configuration in `Assets.php`, update the checksums and run
 `npm run minify:loaders` here. Run `make js-test` to check the pin,
 minification and both packaged loaders. Normal builds and tests use the
 local files.

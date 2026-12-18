@@ -129,4 +129,4 @@ Use the Support tab on WordPress.org, open a [GitHub issue](https://github.com/b
 == Upgrade Notice ==
 
 = 0.0.10 =
-Fixes split sessions and cancels delayed beacons on consent withdrawal. Clear page and CDN caches after updating. Custom scripts that set window.basicRumBoomerangConfig should use window.basicrumBoomerangConfig instead.
+Fixes split sessions and cancels delayed beacons on consent withdrawal. Clear page and CDN caches after updating. Custom scripts should use window.basicrumBoomerangConfig with a lowercase r in basicrum.

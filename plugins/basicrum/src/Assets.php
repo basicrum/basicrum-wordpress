@@ -197,8 +197,7 @@ class Assets {
 		$page_type          = $page_type_detector->detect();
 		$beacon_url         = esc_url_raw( $settings['beacon_url'] );
 		$brum_site_id       = sanitize_text_field( $settings['brum_site_id'] );
-		$boomerang_build    = str_replace( '+', '.cutting-edge.', Helpers::get_boomerang_version() );
-		$boomerang_url      = esc_url( Helpers::get_asset_url( 'js/boomr/boomerang-' . $boomerang_build . '.min.js' ) );
+		$boomerang_url      = esc_url( Helpers::get_asset_url( 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js' ) );
 		$delay_ms           = absint( $settings['delay_ms'] );
 		$wait_enabled       = ! empty( $settings['wait_after_onload'] ) && '1' === $settings['wait_after_onload'];
 		$strip_query_string = ! empty( $settings['strip_query_string'] ) && '1' === $settings['strip_query_string'];
@@ -234,10 +233,10 @@ class Assets {
 			$js .= '    timer: null,' . "\n";
 			$js .= '    init: function() {' . "\n";
 			$js .= '      BOOMR.subscribe("page_ready", function() {' . "\n";
-			$js .= '        if (w.basicRumConsentWithdrawn) { return; }' . "\n";
+			$js .= '        if (w.basicrumConsentWithdrawn) { return; }' . "\n";
 			$js .= '        this.timer = w.setTimeout(function() {' . "\n";
 			$js .= '          this.timer = null;' . "\n";
-			$js .= '          if (w.basicRumConsentWithdrawn) { return; }' . "\n";
+			$js .= '          if (w.basicrumConsentWithdrawn) { return; }' . "\n";
 			$js .= '          this.complete = true;' . "\n";
 			$js .= '          BOOMR.sendBeacon();' . "\n";
 			$js .= '        }.bind(this), ' . (int) $delay_ms . ');' . "\n";
