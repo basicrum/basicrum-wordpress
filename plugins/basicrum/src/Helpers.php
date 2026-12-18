@@ -173,6 +173,6 @@ class Helpers {
 	 * @return string
 	 */
 	public static function get_boomerang_version() {
-		return '1.815.60';
+		return '1.850.60+basicrum.3';
 	}
 }

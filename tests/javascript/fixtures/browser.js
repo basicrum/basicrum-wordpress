@@ -8,15 +8,19 @@ const LOADER_DIRECTORY = path.join(
 );
 
 const BOOMERANG_URL = 'https://collector.basicrum.test/boomerang-test.js';
+const BOOMERANG_PATH = path.join(
+	REPOSITORY_ROOT,
+	'plugins/basicrum/assets/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js'
+);
 
 const CONSENT_LOADERS = [
-	path.join( LOADER_DIRECTORY, 'consent-boomerang-loader-v1-15.js' ),
-	path.join( LOADER_DIRECTORY, 'consent-boomerang-loader-v1-15.min.js' ),
+	path.join( LOADER_DIRECTORY, 'consent-boomerang-loader-v1-16.js' ),
+	path.join( LOADER_DIRECTORY, 'consent-boomerang-loader-v1-16.min.js' ),
 ];
 
 const STANDARD_LOADERS = [
-	path.join( LOADER_DIRECTORY, 'boomerang-loader-v15.js' ),
-	path.join( LOADER_DIRECTORY, 'boomerang-loader-v15.min.js' ),
+	path.join( LOADER_DIRECTORY, 'boomerang-loader-v16.js' ),
+	path.join( LOADER_DIRECTORY, 'boomerang-loader-v16.min.js' ),
 ];
 
 const BOOMERANG_STUB = `
@@ -79,7 +83,7 @@ async function createLoaderHarness( page, { origin = 'https://example.test' } = 
 
 	await page.goto( pageUrl );
 	await page.evaluate( ( boomerangUrl ) => {
-		window.BOOMR = { url: boomerangUrl };
+		window.BOOMR = { url: boomerangUrl, requireBodyForIframe: true };
 		window.__boomrExecutionCount = 0;
 		window.__boomrDisableCalls = 0;
 		window.__boomrRemovedCookies = [];
@@ -123,9 +127,30 @@ async function createLoaderHarness( page, { origin = 'https://example.test' } = 
 	};
 }
 
+/**
+ * Merge GET and POST beacon parameters.
+ *
+ * @param {import('@playwright/test').Request} request Beacon request.
+ * @return {URLSearchParams} Decoded beacon parameters.
+ */
+function parseBeaconParameters( request ) {
+	const parameters = new URL( request.url() ).searchParams;
+	const postData = request.postData();
+
+	if ( postData ) {
+		for ( const [ key, value ] of new URLSearchParams( postData ) ) {
+			parameters.set( key, value );
+		}
+	}
+
+	return parameters;
+}
+
 module.exports = {
+	BOOMERANG_PATH,
 	BOOMERANG_URL,
 	CONSENT_LOADERS,
 	STANDARD_LOADERS,
 	createLoaderHarness,
+	parseBeaconParameters,
 };

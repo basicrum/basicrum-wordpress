@@ -19,9 +19,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
 
-      - name: Verify release version
+      - name: Verify release version and notes
         env:
           BASICRUM_RELEASE_TAG: ${{ github.ref_name }}
         run: make conventions
@@ -47,11 +47,26 @@ jobs:
       - name: Install and test packaged plugin
         run: sh tools/smoke-test-release.sh release/basicrum-real-user-monitoring.zip
 
+      - name: Prepare GitHub release notes
+        shell: bash
+        run: |
+          archive=basicrum-real-user-monitoring.zip
+          (cd release && sha256sum --check "$archive.sha256")
+          read -r checksum _ < "release/$archive.sha256"
+          commit=$(git rev-parse HEAD)
+          {
+            cat "docs/releases/$GITHUB_REF_NAME.md"
+            printf '\nBuilt from [`%s`](%s/%s/commit/%s).\n' "$commit" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$commit"
+            printf '\nZIP SHA-256 `%s`\n' "$checksum"
+          } > release/release-notes.md
+
       - name: Create GitHub release and upload assets
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: ${{ github.ref_name }}
-          generate_release_notes: true
+          name: Basicrum for WordPress ${{ github.ref_name }}
+          body_path: release/release-notes.md
+          generate_release_notes: false
           fail_on_unmatched_files: true
           files: |
             release/basicrum-real-user-monitoring.zip

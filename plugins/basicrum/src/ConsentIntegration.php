@@ -189,10 +189,14 @@ class ConsentIntegration {
 	/**
 	 * Get the packaged JavaScript asset for an integration.
 	 *
-	 * @param string $integration Integration identifier.
+	 * @param string|null $integration Integration identifier, or null when no adapter was selected.
 	 * @return string|null Relative asset path, or null when unsupported.
 	 */
 	public static function get_asset_path( $integration ) {
+		if ( null === $integration ) {
+			return null;
+		}
+
 		$assets = array(
 			self::WP_CONSENT_API => 'js/integrations/wp-consent-api.js',
 			self::BORLABS_COOKIE => 'js/integrations/borlabs-cookie-v3.js',

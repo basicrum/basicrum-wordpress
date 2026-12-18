@@ -1,26 +1,27 @@
 const fs = require( 'node:fs' );
+const { createHash } = require( 'node:crypto' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
 	CONSENT_LOADERS,
+	STANDARD_LOADERS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
-const REPOSITORY_ROOT = path.resolve( __dirname, '../..' );
-const STANDARD_LOADER_PATH = path.join(
-	REPOSITORY_ROOT,
-	'plugins/basicrum/assets/js/loaders/boomerang-loader-v15.js'
-);
-const CONSENT_LOADER_PATH = path.join(
-	REPOSITORY_ROOT,
-	'plugins/basicrum/assets/js/loaders/consent-boomerang-loader-v1-15.js'
-);
+const [ STANDARD_LOADER_PATH ] = STANDARD_LOADERS;
+const [ CONSENT_LOADER_PATH ] = CONSENT_LOADERS;
+
+test( 'consent loader matches the pinned Magento 2 source', () => {
+	const pin = require( '../../tools/consent-loader.json' );
+	const digest = createHash( 'sha256' ).update( fs.readFileSync( CONSENT_LOADER_PATH ) ).digest( 'hex' );
+	expect( digest, 'Refresh the shared loader from ' + pin.source ).toBe( pin.consentLoaderSha256 );
+} );
 
 test( 'consent wrapper contains the standard loader without modifying it', () => {
 	const standardLoader = fs.readFileSync( STANDARD_LOADER_PATH, 'utf8' );
 	const consentLoader = fs.readFileSync( CONSENT_LOADER_PATH, 'utf8' );
 	const wrappedLoader = consentLoader.match(
-		/\/\* BEGIN BASICRUM STANDARD LOADER \*\/\n([\s\S]*?)\n    \/\* END BASICRUM STANDARD LOADER \*\//
+		/\/\* BEGIN BASICRUM STANDARD LOADER \*\/\n([\s\S]*?\n)    \/\* END BASICRUM STANDARD LOADER \*\//
 	);
 
 	expect( wrappedLoader ).not.toBeNull();
@@ -77,6 +78,31 @@ for ( const loaderPath of CONSENT_LOADERS ) {
 			expect( harness.unexpectedRequests() ).toEqual( [] );
 		} );
 
+		test( 'withdrawal cancels a pending WaitAfterOnload timer and stays idempotent', async ( { page } ) => {
+			const harness = await createLoaderHarness( page );
+			await harness.load( loaderPath );
+			await page.evaluate( () => window.OPT_IN_BASICRUM_LOADER_WRAPPER() );
+			await harness.waitForExecutions( 1 );
+			await page.clock.install();
+			await page.evaluate( () => {
+				window.delayedBeaconSent = false;
+				window.BOOMR.plugins = {
+					WaitAfterOnload: {
+						timer: window.setTimeout( () => { window.delayedBeaconSent = true; }, 1000 ),
+					},
+				};
+				window.OPT_OUT_BASICRUM_LOADER_WRAPPER();
+				window.OPT_OUT_BASICRUM_LOADER_WRAPPER();
+			} );
+			await page.clock.fastForward( 1500 );
+			expect( await page.evaluate( () => ( {
+				withdrawn: window.basicRumConsentWithdrawn,
+				timer: window.BOOMR.plugins.WaitAfterOnload.timer,
+				sent: window.delayedBeaconSent,
+			} ) ) ).toEqual( { withdrawn: true, timer: null, sent: false } );
+			expect( harness.unexpectedRequests() ).toEqual( [] );
+		} );
+
 		test( 'opt-out before loading clears measurement cookies', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );
 
@@ -86,6 +112,7 @@ for ( const loaderPath of CONSENT_LOADERS ) {
 			} );
 			await harness.load( loaderPath );
 			await page.evaluate( () => window.OPT_OUT_BASICRUM_LOADER_WRAPPER() );
+			expect( await page.evaluate( () => window.basicRumConsentWithdrawn ) ).toBeUndefined();
 
 			expect( await harness.state() ).toMatchObject( {
 				executionCount: 0,

@@ -188,7 +188,7 @@ class HelpersTest extends TestCase {
 	 * Test get_boomerang_version returns expected version.
 	 */
 	public function test_boomerang_version() {
-		$this->assertSame( '1.815.60', Helpers::get_boomerang_version() );
+		$this->assertSame( '1.850.60+basicrum.3', Helpers::get_boomerang_version() );
 	}
 
 	/**
