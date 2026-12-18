@@ -3,13 +3,13 @@ const { createHash } = require( 'node:crypto' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
-	CONSENT_LOADERS,
-	STANDARD_LOADERS,
+	CONSENT_LOADER_VARIANTS,
+	STANDARD_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
-const [ STANDARD_LOADER_PATH ] = STANDARD_LOADERS;
-const [ CONSENT_LOADER_PATH ] = CONSENT_LOADERS;
+const [ STANDARD_LOADER_PATH ] = STANDARD_LOADER_VARIANTS;
+const [ CONSENT_LOADER_PATH ] = CONSENT_LOADER_VARIANTS;
 
 test( 'WordPress consent loader matches its pinned checksum', () => {
 	const pin = require( '../../tools/consent-loader.json' );
@@ -28,7 +28,7 @@ test( 'consent wrapper contains the standard loader without modifying it', () =>
 	expect( wrappedLoader[ 1 ] ).toBe( standardLoader );
 } );
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( path.basename( loaderPath ), () => {
 		test( 'consent wrapper exposes only the opt-in and opt-out callbacks', async ( { page } ) => {
 			const harness = await createLoaderHarness( page );

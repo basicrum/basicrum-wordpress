@@ -3,7 +3,7 @@ const { test, expect } = require( '@playwright/test' );
 const {
 	BOOMERANG_PATH,
 	BOOMERANG_URL,
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
@@ -87,7 +87,7 @@ async function waitForRealBoomerang( page ) {
 		.toBe( '1.850.60+basicrum.3' );
 }
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( `Real bundled Boomerang with ${ path.basename( loaderPath ) }`, () => {
 		test( 'granted consent initializes the real bundle: cookie set and beacon sent', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );

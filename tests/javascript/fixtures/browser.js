@@ -13,12 +13,12 @@ const BOOMERANG_PATH = path.join(
 	'plugins/basicrum/assets/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js'
 );
 
-const CONSENT_LOADERS = [
+const CONSENT_LOADER_VARIANTS = [
 	path.join( LOADER_DIRECTORY, 'consent-boomerang-loader-v1-16.js' ),
 	path.join( LOADER_DIRECTORY, 'consent-boomerang-loader-v1-16.min.js' ),
 ];
 
-const STANDARD_LOADERS = [
+const STANDARD_LOADER_VARIANTS = [
 	path.join( LOADER_DIRECTORY, 'boomerang-loader-v16.js' ),
 	path.join( LOADER_DIRECTORY, 'boomerang-loader-v16.min.js' ),
 ];
@@ -149,8 +149,8 @@ function parseBeaconParameters( request ) {
 module.exports = {
 	BOOMERANG_PATH,
 	BOOMERANG_URL,
-	CONSENT_LOADERS,
-	STANDARD_LOADERS,
+	CONSENT_LOADER_VARIANTS,
+	STANDARD_LOADER_VARIANTS,
 	createLoaderHarness,
 	parseBeaconParameters,
 };

@@ -1,7 +1,7 @@
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
@@ -15,7 +15,7 @@ const WP_CONSENT_API_TEST_DOUBLE = path.join(
 	'fixtures/wp-consent-api-test-double.js'
 );
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( `WP Consent API adapter contract with ${ path.basename( loaderPath ) }`, () => {
 		test( 'fails closed when WP Consent API is unavailable', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );

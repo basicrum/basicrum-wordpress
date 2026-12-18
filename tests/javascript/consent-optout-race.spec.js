@@ -2,7 +2,7 @@ const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
 	BOOMERANG_URL,
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
@@ -96,7 +96,7 @@ async function injectInlineConfig( page ) {
 	}, BEACON_URL );
 }
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( path.basename( loaderPath ), () => {
 		test( 'initializes from the pending config when consent stays granted', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );

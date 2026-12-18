@@ -4,8 +4,8 @@ const { test, expect } = require( '@playwright/test' );
 const {
 	BOOMERANG_PATH,
 	BOOMERANG_URL,
-	CONSENT_LOADERS,
-	STANDARD_LOADERS,
+	CONSENT_LOADER_VARIANTS,
+	STANDARD_LOADER_VARIANTS,
 	parseBeaconParameters,
 } = require( './fixtures/browser' );
 
@@ -17,7 +17,7 @@ const BEACON_URL = 'https://collector.basicrum.test/beacon';
 // first page lacks preload support, so a second visit exercises both paths.
 async function serveShop( page, loaderPath, { withdraw = false } = {} ) {
 	const loader = fs.readFileSync( loaderPath, 'utf8' );
-	const consent = CONSENT_LOADERS.includes( loaderPath );
+	const consent = CONSENT_LOADER_VARIANTS.includes( loaderPath );
 	const shop = { downloads: 0, beacons: [], unexpectedRequests: [] };
 
 	await page.route( '**/*', async ( route ) => {
@@ -73,7 +73,7 @@ async function visitWithoutPreload( page ) {
 	} );
 }
 
-for ( const loaderPath of [ ...STANDARD_LOADERS, ...CONSENT_LOADERS ] ) {
+for ( const loaderPath of [ ...STANDARD_LOADER_VARIANTS, ...CONSENT_LOADER_VARIANTS ] ) {
 	test( `${ path.basename( loaderPath ) } waits for the body and keeps the .co.uk session across loads`, async ( { context, page } ) => {
 		const shop = await serveShop( page, loaderPath );
 		await visitWithoutPreload( page );
@@ -116,7 +116,7 @@ for ( const loaderPath of [ ...STANDARD_LOADERS, ...CONSENT_LOADERS ] ) {
 	} );
 }
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test( `${ path.basename( loaderPath ) } cancels a pending iframe when consent is withdrawn before the body`, async ( { page } ) => {
 		const shop = await serveShop( page, loaderPath, { withdraw: true } );
 		await visitWithoutPreload( page );
