@@ -23,9 +23,9 @@ operator-journey defect, P3 = minor/polish.
   tokens and asserts that neither appears in any beacon field.
   Completed in `6805b09`. (privacy 1 / DF-07)
 - [ ] P1 Apply the opt-out race fix. Port the deterministic test from the
-  temporary worktree before cleaning it up. The minimum fix should null
-  `basicRumBoomerangConfig`; do not add the proposed `optedOut` marker or any
-  other consent state. Keep the two-callback contract and
+  temporary worktree before cleaning it up. The minimum fix should clear
+  the pending Boomerang configuration. Do not add the proposed `optedOut`
+  marker or any other consent state. Keep the two-callback contract and
   reload-before-regrant semantics, preserve the byte-for-byte loader block,
   and test both readable and minified loaders. Add one delayed-script case
   using the real bundled Boomerang asset in addition to the focused init-glue

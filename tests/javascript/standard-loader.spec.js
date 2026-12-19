@@ -1,11 +1,11 @@
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
-	STANDARD_LOADERS,
+	STANDARD_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
-for ( const loaderPath of STANDARD_LOADERS ) {
+for ( const loaderPath of STANDARD_LOADER_VARIANTS ) {
 	test.describe( path.basename( loaderPath ), () => {
 		test( 'loads Boomerang immediately', async ( { page } ) => {
 			const harness = await createLoaderHarness( page );

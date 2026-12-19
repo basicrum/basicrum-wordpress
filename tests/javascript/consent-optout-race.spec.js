@@ -2,15 +2,13 @@ const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
 	BOOMERANG_URL,
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
 const BEACON_URL = 'https://collector.basicrum.test/beacon';
 
-// Boomerang stub that mimics the bundled boomerang tail's init glue contract:
-//   window.basicRumInitConfig=BOOMR.window.basicRumBoomerangConfig;
-//   window.basicRumInitConfig&&BOOMR.init(window.basicRumInitConfig)
+// Mirror the bundle's conditional initialization from the parent window.
 // On execution it only "initializes" (records the init, recreates the RT
 // cookie, and fires a beacon) when the inline config object is still truthy,
 // exactly like the real bundle in assets/js/boomr/.
@@ -26,8 +24,9 @@ window.BOOMR.init = function( config ) {
 	fetch( '${ BEACON_URL }', { method: 'POST', body: 'beacon' } ).catch( function() {} );
 	return window.BOOMR;
 };
-window.basicRumInitConfig = window.BOOMR.window.basicRumBoomerangConfig;
-window.basicRumInitConfig && window.BOOMR.init( window.basicRumInitConfig );
+if ( window.BOOMR.window.basicrumBoomerangConfig ) {
+	window.BOOMR.init( window.BOOMR.window.basicrumBoomerangConfig );
+}
 `;
 
 /**
@@ -87,7 +86,7 @@ async function installGatedBoomerang( page ) {
  */
 async function injectInlineConfig( page ) {
 	await page.evaluate( ( beaconUrl ) => {
-		window.basicRumBoomerangConfig = {
+		window.basicrumBoomerangConfig = {
 			beacon_url: beaconUrl,
 			instrument_xhr: false,
 			secure_cookie: false,
@@ -97,7 +96,7 @@ async function injectInlineConfig( page ) {
 	}, BEACON_URL );
 }
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( path.basename( loaderPath ), () => {
 		test( 'initializes from the pending config when consent stays granted', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );

@@ -9,6 +9,7 @@ namespace Basicrum\WP\Tests\Unit;
 
 use Basicrum\WP\Assets;
 use Basicrum\WP\ConsentIntegration;
+use Basicrum\WP\Helpers;
 use Basicrum\WP\Tests\TestCase;
 use Brain\Monkey\Functions;
 
@@ -24,7 +25,7 @@ class AssetsTest extends TestCase {
 		parent::set_up();
 
 		if ( ! defined( 'BASICRUM_VERSION' ) ) {
-			define( 'BASICRUM_VERSION', '0.0.9' );
+			define( 'BASICRUM_VERSION', '0.0.10' );
 		}
 
 		if ( ! defined( 'BASICRUM_PLUGIN_FILE' ) ) {
@@ -210,7 +211,7 @@ class AssetsTest extends TestCase {
 
 	/**
 	 * Test that inline config contains expected p_type, p_gen, brum_site_id,
-	 * beacon_url, and basicRumBoomerangConfig values.
+	 * beacon_url, and basicrumBoomerangConfig values.
 	 */
 	public function test_inline_config_contains_expected_values() {
 		$captured_js = null;
@@ -244,9 +245,17 @@ class AssetsTest extends TestCase {
 		$this->assertStringContainsString( '"p_gen":"wp"', $captured_js );
 		$this->assertStringContainsString( '"brum_site_id":"550e8400-e29b-41d4-a716-446655440000"', $captured_js );
 		$this->assertStringContainsString( 'beacon.example.com/catcher', $captured_js );
-		$this->assertStringContainsString( 'basicRumBoomerangConfig', $captured_js );
+		$bundle = 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js';
+		$this->assertFileExists( Helpers::get_asset_path( $bundle ) );
+		$this->assertStringContainsString( 'w.BOOMR.url = ' . wp_json_encode( Helpers::get_asset_url( $bundle ) ) . ';', $captured_js );
+		$this->assertStringContainsString( 'w.BOOMR.requireBodyForIframe = true;', $captured_js );
+		$this->assertStringContainsString( 'w.basicrumBoomerangConfig = ', $captured_js );
 		$this->assertStringContainsString( '"instrument_xhr": false', $captured_js );
 		$this->assertStringContainsString( '"strip_query_string": false', $captured_js );
+		$this->assertStringContainsString( 'timer: null', $captured_js );
+		$this->assertStringContainsString( 'this.timer = w.setTimeout(', $captured_js );
+		$this->assertStringContainsString( 'this.timer = null;', $captured_js );
+		$this->assertStringContainsString( 'if (w.basicrumConsentWithdrawn) { return; }', $captured_js );
 	}
 
 	/**
@@ -401,10 +410,10 @@ class AssetsTest extends TestCase {
 	 */
 	public function loader_selection_provider() {
 		return array(
-			'immediate minified'          => array( '0', '0', 'boomerang-loader-v15.min.js' ),
-			'immediate unminified'        => array( '0', '1', 'boomerang-loader-v15.js' ),
-			'consent-controlled minified' => array( '1', '0', 'consent-boomerang-loader-v1-15.min.js' ),
-			'consent-controlled source'   => array( '1', '1', 'consent-boomerang-loader-v1-15.js' ),
+			'immediate minified'          => array( '0', '0', 'boomerang-loader-v16.min.js' ),
+			'immediate unminified'        => array( '0', '1', 'boomerang-loader-v16.js' ),
+			'consent-controlled minified' => array( '1', '0', 'consent-boomerang-loader-v1-16.min.js' ),
+			'consent-controlled source'   => array( '1', '1', 'consent-boomerang-loader-v1-16.js' ),
 		);
 	}
 

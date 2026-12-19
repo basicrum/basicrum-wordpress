@@ -110,10 +110,10 @@ Acceptance criteria:
 
 Current compatibility reference:
 
-- WordPress latest stable tested: 7.0.2.
-- Plugin `Tested up to`: 7.0.
-- Expanded PHP and WordPress matrix: passed in CI run #35 at commit `31851b5`,
-  including PHP 8.5 with WordPress trunk.
+- The plugin's `Tested up to` field is 7.2. Both required WordPress 7.2
+  integration jobs passed on PHP 8.4 and 8.5.
+- All 21 jobs passed in [CI run #134](https://github.com/basicrum/basicrum-wordpress/actions/runs/50492852324)
+  at commit `6e2b57c`, including the non-blocking WordPress trunk job on PHP 8.5.
 - Official references:
   - https://en-gb.wordpress.org/download/releases/
   - https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/

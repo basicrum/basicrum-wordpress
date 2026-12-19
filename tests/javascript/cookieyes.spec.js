@@ -1,7 +1,7 @@
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
@@ -15,7 +15,7 @@ const COOKIEYES_TEST_DOUBLE = path.join(
 	'fixtures/cookieyes-test-double.js'
 );
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( `Connected CookieYes fallback adapter with ${ path.basename( loaderPath ) }`, () => {
 		test( 'fails closed when CookieYes is unavailable', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );

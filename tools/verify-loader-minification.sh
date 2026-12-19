@@ -18,14 +18,14 @@ fi
 TMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-"$UGLIFY" "$LOADERS_DIR/boomerang-loader-v15.js" \
+"$UGLIFY" "$LOADERS_DIR/boomerang-loader-v16.js" \
 	--mangle -o "$TMP_DIR/standard.min.js"
-"$UGLIFY" "$LOADERS_DIR/consent-boomerang-loader-v1-15.js" \
+"$UGLIFY" "$LOADERS_DIR/consent-boomerang-loader-v1-16.js" \
 	--mangle --comments '/^!/' -o "$TMP_DIR/consent.min.js"
 
 for pair in \
-	"$TMP_DIR/standard.min.js:$LOADERS_DIR/boomerang-loader-v15.min.js" \
-	"$TMP_DIR/consent.min.js:$LOADERS_DIR/consent-boomerang-loader-v1-15.min.js"; do
+	"$TMP_DIR/standard.min.js:$LOADERS_DIR/boomerang-loader-v16.min.js" \
+	"$TMP_DIR/consent.min.js:$LOADERS_DIR/consent-boomerang-loader-v1-16.min.js"; do
 	expected=${pair%%:*}
 	shipped=${pair#*:}
 
@@ -36,7 +36,7 @@ for pair in \
 done
 
 for callback in OPT_IN_BASICRUM_LOADER_WRAPPER OPT_OUT_BASICRUM_LOADER_WRAPPER; do
-	if ! grep -q "$callback" "$LOADERS_DIR/consent-boomerang-loader-v1-15.min.js"; then
+	if ! grep -q "$callback" "$LOADERS_DIR/consent-boomerang-loader-v1-16.min.js"; then
 		printf 'Public callback %s is missing from the minified consent loader.\n' "$callback" >&2
 		exit 1
 	fi

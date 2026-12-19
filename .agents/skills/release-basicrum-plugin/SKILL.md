@@ -32,6 +32,18 @@ Keep PHP unit coverage continuous from 7.4 through the newest supported release.
 Keep minimum WordPress, current stable, and non-blocking trunk integration roles
 explicit and use combinations supported by WordPress core.
 
+## Write the release notes
+
+Put the GitHub release body in `docs/releases/v<version>.md`. Lead with the
+impact on site owners, explain changes and upgrade steps, and describe the
+verification actually performed. Link the comparison with the previous public
+tag. Keep the short WordPress.org changelog and any upgrade notice in
+`plugins/basicrum/readme.txt`.
+
+The tag workflow supplies the title, release commit and SHA-256 of the tested
+ZIP. Keep those generated details out of the Markdown source. Check the notes
+with `BASICRUM_RELEASE_TAG=vX.Y.Z make conventions` for the intended version.
+
 ## Harden release automation
 
 - Pin third-party GitHub Actions to reviewed full commit SHAs and keep adjacent
