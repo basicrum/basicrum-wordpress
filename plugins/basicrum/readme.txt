@@ -117,6 +117,7 @@ Use the Support tab on WordPress.org, open a [GitHub issue](https://github.com/b
 = 0.0.10 =
 * Fixed a session tracking issue that could split one visit into multiple sessions on domains such as `shop.example.co.uk`.
 * Fixed a delayed page-load beacon that could still fire after consent withdrawal.
+* Fixed a PHP 8.5 deprecation notice when Basicrum could not automatically select a consent adapter.
 * Updated both Boomerang loaders to v16 so fallback iframes wait for the page body, even when an optimizer moves scripts into the header.
 * Updated Boomerang to `1.850.60+basicrum.3` for more detailed Interaction to Next Paint (INP) measurements.
 

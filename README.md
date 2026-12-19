@@ -67,17 +67,17 @@ The plugin sets `window.basicrumBoomerangConfig` before the loader runs.
 Custom scripts must use the same lowercase `basicrum` prefix. Purge cached
 HTML and scripts together after upgrading.
 
-The [loader checksums](tools/consent-loader.json) identify the Magento source
-and the WordPress copy. The only change to the readable loaders is the
-spelling of `window.basicrumConsentWithdrawn`. The consent wrapper sets this
-flag on withdrawal so the iframe fallback and delayed beacon stay cancelled.
+The consent wrapper contains the standard loader unchanged. When a visitor
+withdraws consent after loading starts, the wrapper sets
+`window.basicrumConsentWithdrawn` to prevent a pending iframe fallback or
+delayed beacon from running.
 
 Make shared changes in Magento 2. Copy both readable loaders from the same
 release under `view/frontend/web/js/loaders/`, check the withdrawal flag
-against the inline configuration in `Assets.php`, update the checksums and run
-`npm run minify:loaders` here. Run `make js-test` to check the pin,
-minification and both packaged loaders. Normal builds and tests use the
-local files.
+against the inline configuration in `Assets.php` and run `npm run minify:loaders`
+here. Run `make js-test` to verify that the wrapped loader matches the
+standard loader byte for byte, check minification and test both readable
+and minified variants.
 
 ## Releases
 

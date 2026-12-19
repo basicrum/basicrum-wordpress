@@ -1,5 +1,4 @@
 const fs = require( 'node:fs' );
-const { createHash } = require( 'node:crypto' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
@@ -10,12 +9,6 @@ const {
 
 const [ STANDARD_LOADER_PATH ] = STANDARD_LOADER_VARIANTS;
 const [ CONSENT_LOADER_PATH ] = CONSENT_LOADER_VARIANTS;
-
-test( 'WordPress consent loader matches its pinned checksum', () => {
-	const pin = require( '../../tools/consent-loader.json' );
-	const digest = createHash( 'sha256' ).update( fs.readFileSync( CONSENT_LOADER_PATH ) ).digest( 'hex' );
-	expect( digest, 'Review the WordPress loader against ' + pin.source ).toBe( pin.consentLoaderSha256 );
-} );
 
 test( 'consent wrapper contains the standard loader without modifying it', () => {
 	const standardLoader = fs.readFileSync( STANDARD_LOADER_PATH, 'utf8' );
