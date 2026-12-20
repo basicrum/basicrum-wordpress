@@ -59,7 +59,29 @@ make package-smoke
 
 See [AGENTS.md](AGENTS.md) for repository invariants, the complete check suite, and the project-specific skills used to change privacy, settings, consent, page-type detection, CI, and releases.
 
+## Boomerang and shared loaders
+
+WordPress bundles Boomerang `1.850.60+basicrum.3` and adapts both v16 loaders from
+[Basicrum Magento 2 0.1.3](https://github.com/basicrum/basicrum-magento-2/releases/tag/0.1.3).
+The plugin sets `window.basicrumBoomerangConfig` before the loader runs.
+Custom scripts must use the same lowercase `basicrum` prefix. Purge cached
+HTML and scripts together after upgrading.
+
+The consent wrapper contains the standard loader unchanged. When a visitor
+withdraws consent after loading starts, the wrapper sets
+`window.basicrumConsentWithdrawn` to prevent a pending iframe fallback or
+delayed beacon from running.
+
+Make shared changes in Magento 2. Copy both readable loaders from the same
+release under `view/frontend/web/js/loaders/`, check the withdrawal flag
+against the inline configuration in `Assets.php` and run `npm run minify:loaders`
+here. Run `make js-test` to verify that the wrapped loader matches the
+standard loader byte for byte, check minification and test both readable
+and minified variants.
+
 ## Releases
+
+Write the GitHub release body in `docs/releases/vX.Y.Z.md` alongside the version change. See [v0.0.10](docs/releases/v0.0.10.md) for an example. Keep the shorter WordPress.org changelog and any upgrade notice in [the plugin readme](plugins/basicrum/readme.txt). Run `make conventions` to check the version and confirm the matching notes exist.
 
 `make package` creates `release/basicrum-real-user-monitoring.zip` and its SHA-256 checksum from a temporary production Composer install. `make package-smoke` installs that ZIP into clean WordPress and checks activation, the administration page, frontend loading, and PHP logs.
 
@@ -72,7 +94,7 @@ git tag -a vX.Y.Z -m "Basicrum vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
-The tag workflow verifies the version, runs the release tests, builds and smoke-tests the installable ZIP, and only then creates the GitHub Release with `basicrum-real-user-monitoring.zip` and `basicrum-real-user-monitoring.zip.sha256`. Do not create the GitHub Release or upload the ZIP manually.
+The tag workflow verifies the version, runs the release tests, builds and smoke-tests the installable ZIP, then creates the GitHub release. It uses the matching Markdown file, adds the release commit and verified ZIP checksum, and attaches `basicrum-real-user-monitoring.zip` and `basicrum-real-user-monitoring.zip.sha256`. Do not create the GitHub release or upload the ZIP manually.
 
 ## Contributing and security
 

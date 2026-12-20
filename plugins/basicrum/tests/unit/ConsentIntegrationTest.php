@@ -222,6 +222,7 @@ class ConsentIntegrationTest extends TestCase {
 	 * Test packaged adapter mappings.
 	 */
 	public function test_maps_supported_integrations_to_packaged_assets() {
+		$this->assertNull( ConsentIntegration::get_asset_path( null ) );
 		$this->assertSame( 'js/integrations/wp-consent-api.js', ConsentIntegration::get_asset_path( ConsentIntegration::WP_CONSENT_API ) );
 		$this->assertSame( 'js/integrations/borlabs-cookie-v3.js', ConsentIntegration::get_asset_path( ConsentIntegration::BORLABS_COOKIE ) );
 		$this->assertSame( 'js/integrations/cookieyes.js', ConsentIntegration::get_asset_path( ConsentIntegration::COOKIEYES ) );

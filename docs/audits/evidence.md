@@ -110,9 +110,8 @@ to the original privacy report:
   renewed on every page view; `si` stable, `sl` incrementing; transient
   navigation sub-values (`s,ul,cl,hd,nu,r`) are written at unload and
   cleared on the next load, with `nu` stored only as a hash at rest.
-- Opt-out race fix (worktree `.claude/worktrees/wf_14de6d93-758-3/`,
-  uncommitted): OPT_OUT sets `mainWin.basicRumBoomerangConfig = null` and a
-  `OPT_OUT_BASICRUM_LOADER_WRAPPER.optedOut = true` marker (a property on the
-  existing wrapper function, not a new window global); change sits entirely
-  outside the BEGIN/END standard-loader block; re-grant still requires a
-  reload, matching documented behavior.
+- The uncommitted opt-out fix in `.claude/worktrees/wf_14de6d93-758-3/`
+  set the Boomerang configuration on `mainWin` to `null` and added
+  `OPT_OUT_BASICRUM_LOADER_WRAPPER.optedOut = true` to the existing wrapper
+  function. The change left the BEGIN/END standard-loader block intact.
+  Re-granting consent still required a reload, matching documented behavior.

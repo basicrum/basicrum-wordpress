@@ -2,15 +2,54 @@
 
 Basicrum-owned code is licensed under the GNU General Public License version 2 or later in `LICENSE.md`. The plugin also distributes the following third-party software under its own license.
 
-## Boomerang 1.815.60
+## Boomerang 1.850.60+basicrum.3
 
 - Project: [Akamai Boomerang](https://github.com/akamai/boomerang)
-- Bundled file: `assets/js/boomr/boomerang-1.815.60.cutting-edge.min.js`
+- Bundled file: `assets/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js`
 - License: BSD License
 - License text: `assets/js/boomr/LICENSE.txt`
-- Source: commit `ead2783a33a2ce91205fe34f8fc992433faba9a2` in the `master` branch of [github.com/basicrum/boomerang](https://github.com/basicrum/boomerang), a fork of upstream [github.com/akamai/boomerang](https://github.com/akamai/boomerang)
-- Reproducible build: Node 12 (`.nvmrc`), `npm ci` against the committed lockfile (uglify-js 3.19.3), then `grunt clean build --build-flavor=cutting-edge --build-number=815` reproduces the bundled file byte for byte (SHA-256 `90e8a1c85949b10d43e441efc3f0545f95e4384e26ee3042344a8b2b4110589c`)
-- Version banner note: the banner inside the bundled file stamps the parent commit `564759ed70de7801bb64de5e2025fb6ac049ff5f` because the final source change was uncommitted when the shipped file was generated; the code content matches `ead2783a` exactly
-- Fork changes vs upstream: maintained commits that remove Long Tasks monitoring, remove the deprecated FID metric and rework Time to First Interaction, drop unused utility functions, and add the Basicrum configuration bootstrap
+- Release: https://github.com/basicrum/boomerang/releases/tag/1.850.60%2Bbasicrum.3
+- Source: https://github.com/basicrum/boomerang/tree/431dd4be4ca8383aaad9c6afcaef31b374539a62
+- SHA-256: `dbe72ee634630302d65c55375bf2b5faf1c3e65e26cd4c5e23f1efeb1f2067bb`
+- Build: At the source commit, use Node 12 (`.nvmrc`), run `npm ci`, then `./node_modules/.bin/grunt clean build --build-flavor=cutting-edge --build-number=850`.
+- The Basicrum fork customizes interaction timing, cookie domain selection, cookie attributes and initialization from `window.basicrumBoomerangConfig`.
 
 The Boomerang copyright notice and license remain applicable to the bundled Boomerang file. Basicrum does not relicense that file under the Basicrum GNU General Public License.
+
+## Boomerang Loader Snippet version 16
+
+The standard loader in `assets/js/loaders/boomerang-loader-v16.js`, its minified
+copy and the same snippet inside the consent wrapper retain the BSD license
+in `assets/js/boomr/LICENSE.txt`. The original snippet is available at
+https://github.com/basicrum/boomerang/blob/f78e5acd55621a605d59a480d849add4dac7bd9b/snippets/loader-snippet.js.
+
+## Basicrum Magento 2 loaders
+
+Both loaders are adapted from Basicrum Magento 2 release 0.1.3 at
+https://github.com/basicrum/basicrum-magento-2/tree/7b3d5a48cc230d779b18dad1dd5b1e1cb0a96aa0/view/frontend/web/js/loaders.
+WordPress uses the lowercase prefix in `window.basicrumConsentWithdrawn` in both loaders.
+Basicrum requires a configured URL and can defer iframe creation until the
+document body exists. The wrapper in `consent-boomerang-loader-v1-16.js` and
+its minified copy add consent callbacks, timer cancellation and cookie cleanup.
+
+MIT License
+
+Copyright (c) 2025-2026 Tsvetan Stoychev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

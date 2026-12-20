@@ -1,21 +1,13 @@
-const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
+	BOOMERANG_PATH,
 	BOOMERANG_URL,
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
 const BEACON_URL = 'https://collector.basicrum.test/beacon';
-const REPOSITORY_ROOT = path.resolve( __dirname, '../..' );
-const REAL_BOOMERANG = fs.readFileSync(
-	path.join(
-		REPOSITORY_ROOT,
-		'plugins/basicrum/assets/js/boomr/boomerang-1.815.60.cutting-edge.min.js'
-	),
-	'utf8'
-);
 
 // How long to watch for a beacon after the real bundle has executed before
 // concluding that none will be sent.
@@ -56,7 +48,7 @@ async function installGatedRealBoomerang( page ) {
 		await route.fulfill( {
 			status: 200,
 			contentType: 'application/javascript; charset=utf-8',
-			body: REAL_BOOMERANG,
+			path: BOOMERANG_PATH,
 		} );
 	} );
 
@@ -74,11 +66,11 @@ async function installGatedRealBoomerang( page ) {
  */
 async function injectInlineConfig( page ) {
 	await page.evaluate( ( beaconUrl ) => {
-		window.basicRumBoomerangConfig = {
+		window.basicrumBoomerangConfig = {
 			beacon_url: beaconUrl,
 			instrument_xhr: false,
 			Continuity: { enabled: true },
-			secure_cookie: false,
+			secure_cookie: true,
 			same_site_cookie: 'Strict',
 		};
 	}, BEACON_URL );
@@ -92,10 +84,10 @@ async function injectInlineConfig( page ) {
 async function waitForRealBoomerang( page ) {
 	await expect
 		.poll( () => page.evaluate( () => window.BOOMR && window.BOOMR.version ) )
-		.toBe( '1.815.60' );
+		.toBe( '1.850.60+basicrum.3' );
 }
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( `Real bundled Boomerang with ${ path.basename( loaderPath ) }`, () => {
 		test( 'granted consent initializes the real bundle: cookie set and beacon sent', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );
@@ -113,7 +105,10 @@ for ( const loaderPath of CONSENT_LOADERS ) {
 			// an intact config, initializes, sets its RT cookie, and beacons.
 			await expect.poll( () => gate.beaconRequests(), { timeout: 10000 } ).toBeGreaterThan( 0 );
 			const cookies = await context.cookies( harness.pageUrl );
-			expect( cookies.some( ( cookie ) => 'RT' === cookie.name ) ).toBe( true );
+			expect( cookies.find( ( cookie ) => 'RT' === cookie.name ) ).toMatchObject( {
+				secure: true,
+				sameSite: 'Strict',
+			} );
 		} );
 
 		test( 'withdrawal during the real download leaves the arrived bundle inert: no cookie, no beacon', async ( { context, page } ) => {
@@ -140,9 +135,7 @@ for ( const loaderPath of CONSENT_LOADERS ) {
 			expect( gate.beaconRequests() ).toBe( 0 );
 			const cookies = await context.cookies( harness.pageUrl );
 			expect( cookies.some( ( cookie ) => [ 'RT', 'BA' ].includes( cookie.name ) ) ).toBe( false );
-			expect(
-				await page.evaluate( () => window.basicRumInitConfig || null )
-			).toBe( null );
+			expect( await page.evaluate( () => window.basicrumBoomerangConfig ) ).toBeNull();
 		} );
 
 		test( 'a deny before any opt-in does not block a later allow with the real bundle', async ( { context, page } ) => {

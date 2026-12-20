@@ -82,7 +82,7 @@ compose run --rm wpcli wp option update basicrum_settings '{"enabled":"1","devel
 curl -fsS "$SITE_URL/" -o "$FRONTEND_RESPONSE"
 assert_clean_response "$FRONTEND_RESPONSE" frontend
 
-if ! grep -Fq 'basicrum-loader-js' "$FRONTEND_RESPONSE"; then
+if ! grep -Fq 'basicrum-loader-js' "$FRONTEND_RESPONSE" || ! grep -Fq 'boomerang-loader-v16.min.js' "$FRONTEND_RESPONSE"; then
 	printf '%s\n' 'The enabled plugin did not render the Basicrum loader on the frontend.' >&2
 	exit 1
 fi
@@ -96,7 +96,7 @@ if grep -Fq 'basicrum-consent-api-js' "$FRONTEND_RESPONSE"; then
 	exit 1
 fi
 
-if ! grep -Fq 'consent-boomerang-loader-v1-15.min.js' "$FRONTEND_RESPONSE"; then
+if ! grep -Fq 'consent-boomerang-loader-v1-16.min.js' "$FRONTEND_RESPONSE"; then
 	printf '%s\n' 'Consent-controlled loading did not render the consent loader.' >&2
 	exit 1
 fi

@@ -2,9 +2,9 @@
 Contributors: basicrum, rawbird
 Tags: analytics, performance, rum, real-user-monitoring, web-vitals
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.0.9
+Stable tag: 0.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,7 +106,7 @@ For the Basicrum hosted public beta, see the [Basicrum platform](https://www.bas
 
 == Third-party software ==
 
-Basicrum-owned code uses the GNU General Public License version 2 or later. The bundled Boomerang 1.815.60 library comes from the [official Akamai Boomerang project](https://github.com/akamai/boomerang) and retains its BSD license. Basicrum's build comes from [Basicrum's Boomerang fork at commit ead2783a](https://github.com/basicrum/boomerang/tree/ead2783a33a2ce91205fe34f8fc992433faba9a2); the bundle banner identifies parent commit `564759ed70de7801bb64de5e2025fb6ac049ff5f`. License, fork-change, and reproducible-build details are in [THIRD-PARTY-NOTICES.txt](https://github.com/basicrum/basicrum-wordpress/blob/main/plugins/basicrum/THIRD-PARTY-NOTICES.txt).
+The Basicrum WordPress plugin uses the GNU General Public License version 2 or later. Boomerang 1.850.60+basicrum.3 and loader snippet v16 retain the BSD license of [Akamai Boomerang](https://github.com/akamai/boomerang). The [library source](https://github.com/basicrum/boomerang/tree/431dd4be4ca8383aaad9c6afcaef31b374539a62) and [shared loaders](https://github.com/basicrum/basicrum-magento-2/tree/7b3d5a48cc230d779b18dad1dd5b1e1cb0a96aa0/view/frontend/web/js/loaders) are available on GitHub. See [THIRD-PARTY-NOTICES.txt](https://github.com/basicrum/basicrum-wordpress/blob/main/plugins/basicrum/THIRD-PARTY-NOTICES.txt) for licenses, build instructions and the bundle checksum.
 
 == Support ==
 
@@ -114,8 +114,21 @@ Use the Support tab on WordPress.org, open a [GitHub issue](https://github.com/b
 
 == Changelog ==
 
+= 0.0.10 =
+* Fixed a session tracking issue that could split one visit into multiple sessions on domains such as `shop.example.co.uk`.
+* Fixed a delayed page-load beacon that could still fire after consent withdrawal.
+* Fixed a PHP 8.5 deprecation notice when Basicrum could not automatically select a consent adapter.
+* Updated both Boomerang loaders to v16 so fallback iframes wait for the page body, even when an optimizer moves scripts into the header.
+* Updated Boomerang to `1.850.60+basicrum.3` for more detailed Interaction to Next Paint (INP) measurements.
+* Verified WordPress 7.2 compatibility on PHP 8.4 and PHP 8.5.
+
 = 0.0.9 =
 * Updated development and test dependencies, aligned licensing metadata for WordPress.org submission, and synchronized Playwright test images.
 
 = 0.0.8 =
 * First public release with consent-controlled monitoring, WordPress and WooCommerce page types, query-string redaction, privacy-policy guidance, and caching-plugin exclusions.
+
+== Upgrade Notice ==
+
+= 0.0.10 =
+Fixes split sessions and cancels delayed beacons on consent withdrawal. Clear page and CDN caches after updating. Custom scripts should use window.basicrumBoomerangConfig with a lowercase r in basicrum.

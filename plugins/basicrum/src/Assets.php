@@ -131,12 +131,12 @@ class Assets {
 
 		if ( $consent_enabled ) {
 			$loader_file = $use_unminified
-				? 'js/loaders/consent-boomerang-loader-v1-15.js'
-				: 'js/loaders/consent-boomerang-loader-v1-15.min.js';
+				? 'js/loaders/consent-boomerang-loader-v1-16.js'
+				: 'js/loaders/consent-boomerang-loader-v1-16.min.js';
 		} else {
 			$loader_file = $use_unminified
-				? 'js/loaders/boomerang-loader-v15.js'
-				: 'js/loaders/boomerang-loader-v15.min.js';
+				? 'js/loaders/boomerang-loader-v16.js'
+				: 'js/loaders/boomerang-loader-v16.min.js';
 		}
 
 		$loader_url = Helpers::get_asset_url( $loader_file );
@@ -197,8 +197,7 @@ class Assets {
 		$page_type          = $page_type_detector->detect();
 		$beacon_url         = esc_url_raw( $settings['beacon_url'] );
 		$brum_site_id       = sanitize_text_field( $settings['brum_site_id'] );
-		$boomerang_version  = Helpers::get_boomerang_version();
-		$boomerang_url      = esc_url( Helpers::get_asset_url( 'js/boomr/boomerang-' . $boomerang_version . '.cutting-edge.min.js' ) );
+		$boomerang_url      = esc_url( Helpers::get_asset_url( 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js' ) );
 		$delay_ms           = absint( $settings['delay_ms'] );
 		$wait_enabled       = ! empty( $settings['wait_after_onload'] ) && '1' === $settings['wait_after_onload'];
 		$strip_query_string = ! empty( $settings['strip_query_string'] ) && '1' === $settings['strip_query_string'];
@@ -224,15 +223,20 @@ class Assets {
 		}
 
 		$js .= '  w.BOOMR.url = ' . wp_json_encode( $boomerang_url ) . ';' . "\n";
+		$js .= '  w.BOOMR.requireBodyForIframe = true;' . "\n";
 
 		// WaitAfterOnload plugin.
 		if ( $wait_enabled && $delay_ms > 0 ) {
 			$js .= "\n";
 			$js .= '  w.BOOMR.plugins.WaitAfterOnload = {' . "\n";
 			$js .= '    complete: false,' . "\n";
+			$js .= '    timer: null,' . "\n";
 			$js .= '    init: function() {' . "\n";
 			$js .= '      BOOMR.subscribe("page_ready", function() {' . "\n";
-			$js .= '        setTimeout(function() {' . "\n";
+			$js .= '        if (w.basicrumConsentWithdrawn) { return; }' . "\n";
+			$js .= '        this.timer = w.setTimeout(function() {' . "\n";
+			$js .= '          this.timer = null;' . "\n";
+			$js .= '          if (w.basicrumConsentWithdrawn) { return; }' . "\n";
 			$js .= '          this.complete = true;' . "\n";
 			$js .= '          BOOMR.sendBeacon();' . "\n";
 			$js .= '        }.bind(this), ' . (int) $delay_ms . ');' . "\n";
@@ -259,7 +263,7 @@ class Assets {
 		);
 
 		$js .= "\n";
-		$js .= '  w.basicRumBoomerangConfig = ' . wp_json_encode( $config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . ';' . "\n";
+		$js .= '  w.basicrumBoomerangConfig = ' . wp_json_encode( $config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . ';' . "\n";
 		$js .= '})(window);';
 
 		return $js;

@@ -61,7 +61,7 @@ async function visitAndCaptureBeacon( page, route, expectedPageType, prepare ) {
 	const inlineConfig = await page.locator( 'script' ).evaluateAll( ( scripts ) => {
 		return scripts
 			.map( ( script ) => script.textContent || '' )
-			.find( ( text ) => text.includes( 'basicRumBoomerangConfig' ) );
+			.find( ( text ) => text.includes( 'basicrumBoomerangConfig' ) );
 	} );
 
 	expect( inlineConfig ).toContain( `"p_type":"${ expectedPageType }"` );
@@ -83,6 +83,8 @@ async function visitAndCaptureBeacon( page, route, expectedPageType, prepare ) {
 
 	expect( matchingBeacon.get( 'p_gen' ) ).toBe( 'wp' );
 	expect( matchingBeacon.get( 'brum_site_id' ) ).toBe( BRUM_SITE_ID );
+	expect( matchingBeacon.get( 'v' ) ).toBe( '1.850.60+basicrum.3' );
+	expect( matchingBeacon.get( 'sv' ) ).toBe( '16' );
 }
 
 test.beforeAll( async ( { request } ) => {

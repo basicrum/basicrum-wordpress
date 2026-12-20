@@ -1,7 +1,7 @@
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
@@ -15,7 +15,7 @@ const BORLABS_TEST_DOUBLE = path.join(
 	'fixtures/borlabs-cookie-v3-test-double.js'
 );
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( `Borlabs Cookie v3 adapter contract with ${ path.basename( loaderPath ) }`, () => {
 		test( 'fails closed when Borlabs Cookie is unavailable', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );

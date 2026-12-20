@@ -103,4 +103,13 @@ if [ -n "$release_tag" ]; then
 	fi
 fi
 
+# Stable releases use the reviewed Markdown from the same commit as the plugin.
+if printf '%s\n' "$plugin_header_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+	notes_file="docs/releases/v$plugin_header_version.md"
+	require_file "$notes_file"
+	if ! grep -q '[^[:space:]]' "$notes_file"; then
+		fail "GitHub release notes are empty: $notes_file"
+	fi
+fi
+
 printf '%s\n' "Version consistency check passed: $plugin_header_version"

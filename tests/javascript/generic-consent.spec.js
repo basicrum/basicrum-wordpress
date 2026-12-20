@@ -1,7 +1,7 @@
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const {
-	CONSENT_LOADERS,
+	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
 } = require( './fixtures/browser' );
 
@@ -15,7 +15,7 @@ const GENERIC_OPT_OUT = path.join(
 	'plugins/basicrum/assets/js/integrations/generic-opt-out.js'
 );
 
-for ( const loaderPath of CONSENT_LOADERS ) {
+for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 	test.describe( `Generic consent snippets with ${ path.basename( loaderPath ) }`, () => {
 		test( 'loads Boomerang from the opt-in callback', async ( { page } ) => {
 			const harness = await createLoaderHarness( page );
