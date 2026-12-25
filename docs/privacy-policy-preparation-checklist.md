@@ -155,8 +155,11 @@ evidence.
 - [ ] IP address and user agent observed by the HTTP collector.
 - [ ] Confirm that keystroke values and browser-storage contents are not
   collected.
-- [ ] Confirm that battery data and high-entropy client hints are not
-  collected by the current WordPress integration.
+- [ ] Check which User-Agent Client Hints reach the collector. Starting with
+  WordPress plugin 0.0.11, Boomerang requests CPU architecture (`ua.arch`),
+  device model (`ua.model`), and platform version (`ua.pltv`) by default
+  when monitoring runs.
+- [ ] Confirm that the WordPress integration does not collect battery data.
 - [ ] Document any additional backend-derived fields, geolocation, user agent
   parsing, fingerprinting, enrichment, or identifiers.
   - Additional fields: `[TO COMPLETE]`

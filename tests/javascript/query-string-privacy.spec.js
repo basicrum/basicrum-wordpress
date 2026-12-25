@@ -7,6 +7,7 @@ const COLLECTOR_URL = 'https://collector.basicrum.test/beacon';
 const SECRET = 'BASICRUM_PRIVATE_QUERY_VALUE_7c0f1e';
 const PAGE_URL = `${ PAGE_ORIGIN }/?search=${ SECRET }`;
 const REFERRER_URL = `${ PAGE_ORIGIN }/previous-page?source=${ SECRET }`;
+const NEXT_PAGE_URL = `${ PAGE_ORIGIN }/next-page`;
 const RESOURCE_URL = `${ PAGE_ORIGIN }/private-resource.css?token=${ SECRET }`;
 
 test( 'strips query strings from every real Boomerang beacon field', async ( { page } ) => {
@@ -29,7 +30,7 @@ test( 'strips query strings from every real Boomerang beacon field', async ( { p
 		const request = route.request();
 		const requestUrl = request.url();
 
-		if ( PAGE_URL === requestUrl ) {
+		if ( PAGE_URL === requestUrl || NEXT_PAGE_URL === requestUrl ) {
 			await route.fulfill( {
 				status: 200,
 				contentType: 'text/html; charset=utf-8',
@@ -44,7 +45,7 @@ window.basicrumBoomerangConfig = ${ JSON.stringify( config ) };
 </script>
 <script src="${ BOOMERANG_URL }"></script>
 </head>
-<body>Query-string privacy test</body>
+<body><a href="${ NEXT_PAGE_URL }">Next page</a></body>
 </html>`,
 			} );
 			return;
@@ -87,6 +88,13 @@ window.basicrumBoomerangConfig = ${ JSON.stringify( config ) };
 	expect( response.ok() ).toBeTruthy();
 	await expect.poll( () => beacons.length ).toBeGreaterThan( 0 );
 
+	// A real click sets RT timing data that used to replace the navigation referrer.
+	await page.getByRole( 'link', { name: 'Next page' } ).click();
+	await expect.poll( () => {
+		const nextBeacon = beacons.find( ( beacon ) => NEXT_PAGE_URL === beacon.get( 'u' ) );
+		return nextBeacon?.get( 'r' );
+	} ).toBe( `${ PAGE_ORIGIN }/?qs-redacted` );
+
 	const serializedBeacons = JSON.stringify(
 		beacons.map( ( parameters ) => [ ...parameters.entries() ] )
 	);
@@ -98,12 +106,7 @@ window.basicrumBoomerangConfig = ${ JSON.stringify( config ) };
 			return pageUrl && pageUrl.includes( '?qs-redacted' );
 		} )
 	).toBe( true );
-	expect(
-		beacons.some( ( parameters ) => {
-			const referrerUrl = parameters.get( 'r' );
-			return referrerUrl && referrerUrl.includes( '?qs-redacted' );
-		} )
-	).toBe( true );
+	expect( beacons[ 0 ].get( 'r' ) ).toBe( `${ PAGE_ORIGIN }/previous-page?qs-redacted` );
 	expect(
 		beacons.some( ( parameters ) => {
 			const resourceTiming = parameters.get( 'restiming' );

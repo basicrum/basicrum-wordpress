@@ -51,7 +51,7 @@ require_entry "$PLUGIN_SLUG/src/ConsentIntegration.php"
 require_entry "$PLUGIN_SLUG/vendor/autoload.php"
 require_entry "$PLUGIN_SLUG/vendor/composer/autoload_classmap.php"
 require_entry "$PLUGIN_SLUG/vendor/composer/installed.php"
-require_entry "$PLUGIN_SLUG/assets/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js"
+require_entry "$PLUGIN_SLUG/assets/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.4.min.js"
 require_entry "$PLUGIN_SLUG/assets/js/boomr/LICENSE.txt"
 require_entry "$PLUGIN_SLUG/assets/js/loaders/boomerang-loader-v16.js"
 require_entry "$PLUGIN_SLUG/assets/js/loaders/boomerang-loader-v16.min.js"
@@ -126,7 +126,7 @@ if ! unzip -p "$ARCHIVE_PATH" "$PLUGIN_SLUG/assets/js/boomr/LICENSE.txt" | grep 
 	exit 1
 fi
 
-if ! unzip -p "$ARCHIVE_PATH" "$PLUGIN_SLUG/THIRD-PARTY-NOTICES.txt" | grep -Fq 'Boomerang 1.850.60+basicrum.3'; then
+if ! unzip -p "$ARCHIVE_PATH" "$PLUGIN_SLUG/THIRD-PARTY-NOTICES.txt" | grep -Fq 'Boomerang 1.850.60+basicrum.4'; then
 	printf '%s\n' 'Bundled software notice is incomplete.' >&2
 	exit 1
 fi

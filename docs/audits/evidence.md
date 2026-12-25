@@ -21,6 +21,14 @@ exact packaged files, and the release verifier requires them. Reproduction
 commands below that reference `examples/integrations/*.js` describe the
 audited `0ec392e` tree and must be run against that ref, not current HEAD.
 
+**Update for 0.0.11.** Two observations below changed with Boomerang
+`1.850.60+basicrum.4`. In `tests/javascript/consent-optout-race-real-boomerang.spec.js`,
+both consent loaders requested User-Agent Client Hints after opt-in and sent
+the simulated `ua.arch`, `ua.model`, and `ua.pltv` values. Withdrawal during
+download prevented the request. In `tests/javascript/query-string-privacy.spec.js`,
+the beacon after a link click included the referring URL in `r` with the
+query replaced by `?qs-redacted` when query stripping was enabled.
+
 ## Corrections to the original reports (capability vs transmission)
 
 The lab distinguished code bundled in Boomerang from features enabled by
@@ -46,9 +54,9 @@ to the original privacy report:
   ResourceTiming needed separate query-string redaction; it does not.
   `trimUrls` is only needed for PATH-level redaction (e.g. order IDs in
   `/checkout/order-received/11/`).
-- UA client hints (`ua.arch/model/pltv`) are bundled but never requested
-  (`request_client_hints:!1`; instrumented `getHighEntropyValues` recorded
-  zero calls). `net.sd` is effectively dead code (prototype-accessor check
+- At `0ec392e`, Boomerang supported User-Agent Client Hints but never
+  requested them. Instrumentation recorded zero calls to
+  `getHighEntropyValues`. `net.sd` is effectively dead code (prototype-accessor check
   never passes in Chromium). `pgu` never appears on page-load beacons
   (deleted when equal to `u`; XHR-only and `instrument_xhr:false`).
 - The referrer is comparatively safe: `r` appeared only on JS-initiated

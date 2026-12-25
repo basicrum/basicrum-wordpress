@@ -151,8 +151,9 @@ operator-journey defect, P3 = minor/polish.
   telemetry - judged against what is ACTUALLY sent (see capability matrix):
   device memory, CPU cores, screen, heap and storage SIZES, connection
   type/downlink, DOM census incl. cookie-string length, interaction counts
-  + coordinate log + element selectors. Battery and client hints are NOT
-  sent and need no assessment. (privacy 9 / DF-09)
+  + coordinate log + element selectors. From 0.0.11, include User-Agent
+  Client Hints when available (CPU architecture, device model, and platform
+  version). Battery monitoring remains disabled. (privacy 9 / DF-09)
 - [ ] Lawfulness of immediate mode for the site's jurisdictions (off by
   default, warned). (DF-10)
 - [ ] ePrivacy classification of the RT cookie and validity of

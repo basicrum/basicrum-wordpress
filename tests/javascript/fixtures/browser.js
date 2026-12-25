@@ -10,7 +10,7 @@ const LOADER_DIRECTORY = path.join(
 const BOOMERANG_URL = 'https://collector.basicrum.test/boomerang-test.js';
 const BOOMERANG_PATH = path.join(
 	REPOSITORY_ROOT,
-	'plugins/basicrum/assets/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js'
+	'plugins/basicrum/assets/js/boomr/boomerang-1.850.60.cutting-edge.basicrum.4.min.js'
 );
 
 const CONSENT_LOADER_VARIANTS = [
