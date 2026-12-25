@@ -47,6 +47,7 @@ class Privacy {
 		$content .= '<p>';
 		$content .= esc_html__( 'This site uses Basicrum to measure real-user performance. When monitoring runs, a visitor\'s browser sends page and resource URLs, performance and interaction timing metrics, page type, the configured site identifier, and technical browser, device, and network information to a performance collector. The collector also receives request information such as the IP address and user agent. Boomerang stores measurement state in a first-party cookie named RT, which contains a random session identifier that links page views, uses SameSite=Strict, is marked Secure on HTTPS sites, and expires seven days after the last monitored page view. Opting out removes the RT cookie and any legacy BA cookie.', 'basicrum-real-user-monitoring' );
 		$content .= '</p>';
+		$content .= '<p>' . esc_html__( 'When monitoring runs, Basicrum requests User-Agent Client Hints from supported browsers. If available, Basicrum sends the CPU architecture, device model, and operating system version to the same collector.', 'basicrum-real-user-monitoring' ) . '</p>';
 		$content .= '<p>';
 		if ( '1' === $settings['strip_query_string'] ) {
 			$content .= esc_html__( 'Basicrum is configured to replace complete query strings in page, navigation, referrer, and resource URLs with the marker ?qs-redacted before sending beacons. URL paths are still collected.', 'basicrum-real-user-monitoring' );

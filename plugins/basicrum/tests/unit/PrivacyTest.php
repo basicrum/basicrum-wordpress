@@ -67,6 +67,8 @@ class PrivacyTest extends TestCase {
 		$this->assertStringContainsString( '?qs-redacted', $content );
 		$this->assertStringContainsString( 'URL paths are still collected', $content );
 		$this->assertStringContainsString( 'IP address and user agent', $content );
+		$this->assertStringContainsString( 'User-Agent Client Hints', $content );
+		$this->assertStringContainsString( 'CPU architecture, device model, and operating system version', $content );
 		$this->assertStringContainsString( 'cookie named RT', $content );
 		$this->assertStringContainsString( 'expires seven days after the last monitored page view', $content );
 		$this->assertStringContainsString( '<code>https://collector.example.test/beacon</code>', $content );

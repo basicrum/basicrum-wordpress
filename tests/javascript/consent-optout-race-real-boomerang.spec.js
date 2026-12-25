@@ -5,6 +5,7 @@ const {
 	BOOMERANG_URL,
 	CONSENT_LOADER_VARIANTS,
 	createLoaderHarness,
+	parseBeaconParameters,
 } = require( './fixtures/browser' );
 
 const BEACON_URL = 'https://collector.basicrum.test/beacon';
@@ -15,12 +16,12 @@ const BEACON_SILENCE_MS = 1500;
 
 /**
  * Install routes that serve the REAL bundled Boomerang build through a gate
- * the test controls, and count beacons to the configured collector. Routes
+ * the test controls, and capture beacons to the configured collector. Routes
  * registered after the harness route take precedence, so the harness never
  * blocks these requests.
  *
  * @param {import('@playwright/test').Page} page Playwright page.
- * @return {Promise<object>} Gate controls and request counters.
+ * @return {Promise<object>} Gate controls and captured beacons.
  */
 async function installGatedRealBoomerang( page ) {
 	let releaseBoomerang;
@@ -31,10 +32,10 @@ async function installGatedRealBoomerang( page ) {
 	const boomerangRequestInFlight = new Promise( ( resolve ) => {
 		boomerangRequested = resolve;
 	} );
-	let beaconRequests = 0;
+	const beacons = [];
 
 	await page.route( `${ BEACON_URL }*`, async ( route ) => {
-		beaconRequests += 1;
+		beacons.push( parseBeaconParameters( route.request() ) );
 		await route.fulfill( {
 			status: 204,
 			headers: { 'access-control-allow-origin': '*' },
@@ -55,8 +56,24 @@ async function installGatedRealBoomerang( page ) {
 	return {
 		boomerangRequestInFlight,
 		releaseBoomerang,
-		beaconRequests: () => beaconRequests,
+		beacons,
 	};
+}
+
+// Use fixed browser values so these assertions do not depend on the host device.
+async function observeClientHints( page ) {
+	await page.evaluate( () => {
+		window.__clientHintRequests = [];
+		Object.defineProperty( navigator, 'userAgentData', {
+			value: {
+				async getHighEntropyValues( hints ) {
+					window.__clientHintRequests.push( [ ...hints ].sort() );
+					return { architecture: 'arm', model: 'Test phone', platformVersion: '14.0.0' };
+				},
+			},
+		} );
+	} );
+	return () => page.evaluate( () => window.__clientHintRequests );
 }
 
 /**
@@ -84,7 +101,7 @@ async function injectInlineConfig( page ) {
 async function waitForRealBoomerang( page ) {
 	await expect
 		.poll( () => page.evaluate( () => window.BOOMR && window.BOOMR.version ) )
-		.toBe( '1.850.60+basicrum.3' );
+		.toBe( '1.850.60+basicrum.4' );
 }
 
 for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
@@ -103,7 +120,7 @@ for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 
 			// Positive control proving the instrument: the real bundle, given
 			// an intact config, initializes, sets its RT cookie, and beacons.
-			await expect.poll( () => gate.beaconRequests(), { timeout: 10000 } ).toBeGreaterThan( 0 );
+			await expect.poll( () => gate.beacons.length, { timeout: 10000 } ).toBeGreaterThan( 0 );
 			const cookies = await context.cookies( harness.pageUrl );
 			expect( cookies.find( ( cookie ) => 'RT' === cookie.name ) ).toMatchObject( {
 				secure: true,
@@ -111,9 +128,10 @@ for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 			} );
 		} );
 
-		test( 'withdrawal during the real download leaves the arrived bundle inert: no cookie, no beacon', async ( { context, page } ) => {
+		test( 'withdrawal during download prevents cookies, Client Hints and beacons', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );
 			const gate = await installGatedRealBoomerang( page );
+			const hintRequests = await observeClientHints( page );
 
 			await harness.load( loaderPath );
 			await injectInlineConfig( page );
@@ -132,21 +150,24 @@ for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 			// The bundle executed but must not have initialized: its config
 			// bootstrap saw the neutralized config, so no cookie and no beacon.
 			await page.waitForTimeout( BEACON_SILENCE_MS );
-			expect( gate.beaconRequests() ).toBe( 0 );
+			expect( gate.beacons ).toHaveLength( 0 );
+			expect( await hintRequests() ).toEqual( [] );
 			const cookies = await context.cookies( harness.pageUrl );
 			expect( cookies.some( ( cookie ) => [ 'RT', 'BA' ].includes( cookie.name ) ) ).toBe( false );
 			expect( await page.evaluate( () => window.basicrumBoomerangConfig ) ).toBeNull();
 		} );
 
-		test( 'a deny before any opt-in does not block a later allow with the real bundle', async ( { context, page } ) => {
+		test( 'Boomerang requests and sends Client Hints only after the site\'s consent tool changes monitoring from denied to allowed', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );
 			const gate = await installGatedRealBoomerang( page );
+			const hintRequests = await observeClientHints( page );
 
-			await harness.load( loaderPath );
 			await injectInlineConfig( page );
+			await harness.load( loaderPath );
 
 			// Fail-closed adapters report deny before the visitor decides.
 			await page.evaluate( () => window.OPT_OUT_BASICRUM_LOADER_WRAPPER() );
+			expect( await hintRequests() ).toEqual( [] );
 
 			// The visitor accepts moments later on the same page.
 			await page.evaluate( () => window.OPT_IN_BASICRUM_LOADER_WRAPPER() );
@@ -154,7 +175,13 @@ for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 			gate.releaseBoomerang();
 			await waitForRealBoomerang( page );
 
-			await expect.poll( () => gate.beaconRequests(), { timeout: 10000 } ).toBeGreaterThan( 0 );
+			await expect.poll( () => gate.beacons.length, { timeout: 10000 } ).toBeGreaterThan( 0 );
+			expect( await hintRequests() ).toEqual( [ [ 'architecture', 'model', 'platformVersion' ] ] );
+			expect( Object.fromEntries( gate.beacons[ 0 ] ) ).toMatchObject( {
+				'ua.arch': 'arm',
+				'ua.model': 'Test phone',
+				'ua.pltv': '14.0.0',
+			} );
 			const cookies = await context.cookies( harness.pageUrl );
 			expect( cookies.some( ( cookie ) => 'RT' === cookie.name ) ).toBe( true );
 		} );

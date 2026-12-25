@@ -20,7 +20,7 @@ namespace, PSR-4 Composer autoloading, PHP 7.4+, and WordPress 6.0+.
   sanitization in sync in `Helpers`, `Admin\Settings\Page`, and
   `Admin\Settings\Validate`.
 - Version `0.0.8` is the first public release. No upgrade migration is needed
-  through `0.0.10`. Use version-gated, idempotent migrations only when a
+  through `0.0.11`. Use version-gated, idempotent migrations only when a
   future stored schema change requires one.
 
 ## Project Skills

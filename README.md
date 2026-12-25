@@ -17,6 +17,7 @@ The plugin source lives in [`plugins/basicrum/`](plugins/basicrum/). Release too
 - New installations require an external consent decision before monitoring by default.
 - Immediate monitoring remains an explicit administrator choice.
 - Query-string redaction is available but disabled by default.
+- When monitoring runs, Boomerang requests User-Agent Client Hints by default. Supported browsers may supply CPU architecture (`ua.arch`), device model (`ua.model`), and operating system version (`ua.pltv`).
 - Basicrum contributes editable disclosure text to the WordPress Privacy Policy Guide.
 - Basicrum does not display a consent popup, choose a legal basis, or make a site compliant by itself.
 
@@ -61,7 +62,7 @@ See [AGENTS.md](AGENTS.md) for repository invariants, the complete check suite, 
 
 ## Boomerang and shared loaders
 
-WordPress bundles Boomerang `1.850.60+basicrum.3` and adapts both v16 loaders from
+WordPress bundles Boomerang `1.850.60+basicrum.4` and adapts both v16 loaders from
 [Basicrum Magento 2 0.1.3](https://github.com/basicrum/basicrum-magento-2/releases/tag/0.1.3).
 The plugin sets `window.basicrumBoomerangConfig` before the loader runs.
 Custom scripts must use the same lowercase `basicrum` prefix. Purge cached

@@ -83,7 +83,7 @@ async function visitAndCaptureBeacon( page, route, expectedPageType, prepare ) {
 
 	expect( matchingBeacon.get( 'p_gen' ) ).toBe( 'wp' );
 	expect( matchingBeacon.get( 'brum_site_id' ) ).toBe( BRUM_SITE_ID );
-	expect( matchingBeacon.get( 'v' ) ).toBe( '1.850.60+basicrum.3' );
+	expect( matchingBeacon.get( 'v' ) ).toBe( '1.850.60+basicrum.4' );
 	expect( matchingBeacon.get( 'sv' ) ).toBe( '16' );
 }
 

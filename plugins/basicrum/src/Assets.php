@@ -197,7 +197,7 @@ class Assets {
 		$page_type          = $page_type_detector->detect();
 		$beacon_url         = esc_url_raw( $settings['beacon_url'] );
 		$brum_site_id       = sanitize_text_field( $settings['brum_site_id'] );
-		$boomerang_url      = esc_url( Helpers::get_asset_url( 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js' ) );
+		$boomerang_url      = esc_url( Helpers::get_asset_url( 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.4.min.js' ) );
 		$delay_ms           = absint( $settings['delay_ms'] );
 		$wait_enabled       = ! empty( $settings['wait_after_onload'] ) && '1' === $settings['wait_after_onload'];
 		$strip_query_string = ! empty( $settings['strip_query_string'] ) && '1' === $settings['strip_query_string'];

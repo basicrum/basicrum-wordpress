@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Basicrum - Real User Monitoring 0.0.10\n"
+"Project-Id-Version: Basicrum - Real User Monitoring 0.0.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/basicrum-real-user-monitoring\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: basicrum.php
-#: src/Admin/Privacy.php:78
+#: src/Admin/Privacy.php:79
 msgid "Basicrum - Real User Monitoring"
 msgstr ""
 
@@ -60,25 +60,29 @@ msgstr ""
 msgid "This site uses Basicrum to measure real-user performance. When monitoring runs, a visitor's browser sends page and resource URLs, performance and interaction timing metrics, page type, the configured site identifier, and technical browser, device, and network information to a performance collector. The collector also receives request information such as the IP address and user agent. Boomerang stores measurement state in a first-party cookie named RT, which contains a random session identifier that links page views, uses SameSite=Strict, is marked Secure on HTTPS sites, and expires seven days after the last monitored page view. Opting out removes the RT cookie and any legacy BA cookie."
 msgstr ""
 
-#: src/Admin/Privacy.php:52
+#: src/Admin/Privacy.php:50
+msgid "When monitoring runs, Basicrum requests User-Agent Client Hints from supported browsers. If available, Basicrum sends the CPU architecture, device model, and operating system version to the same collector."
+msgstr ""
+
+#: src/Admin/Privacy.php:53
 msgid "Basicrum is configured to replace complete query strings in page, navigation, referrer, and resource URLs with the marker ?qs-redacted before sending beacons. URL paths are still collected."
 msgstr ""
 
-#: src/Admin/Privacy.php:54
+#: src/Admin/Privacy.php:55
 msgid "Query-string stripping is disabled, so page, navigation, referrer, and resource URLs may include complete query strings. Review whether your URLs can contain personal or sensitive information before using this configuration."
 msgstr ""
 
 #. translators: %s: Configured Basicrum beacon URL.
-#: src/Admin/Privacy.php:61
+#: src/Admin/Privacy.php:62
 #, php-format
 msgid "When monitoring runs, performance data is sent to the collector configured at %s."
 msgstr ""
 
-#: src/Admin/Privacy.php:69
+#: src/Admin/Privacy.php:70
 msgid "Monitoring is configured to follow the site's consent tool on every page. Basicrum does not persist consent across page loads or in its own cookie or server-side record. The consent tool may report monitoring as allowed before visitor interaction where an opt-out policy applies. Signaling denial, expiry, or withdrawal stops future browser collection but does not retract data already sent."
 msgstr ""
 
-#: src/Admin/Privacy.php:71
+#: src/Admin/Privacy.php:72
 msgid "Monitoring is configured to start immediately on frontend pages, without waiting for a consent signal. Logged-in administrators are excluded unless Track Admin Users is enabled."
 msgstr ""
 

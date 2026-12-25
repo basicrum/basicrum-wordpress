@@ -25,7 +25,7 @@ class AssetsTest extends TestCase {
 		parent::set_up();
 
 		if ( ! defined( 'BASICRUM_VERSION' ) ) {
-			define( 'BASICRUM_VERSION', '0.0.10' );
+			define( 'BASICRUM_VERSION', '0.0.11' );
 		}
 
 		if ( ! defined( 'BASICRUM_PLUGIN_FILE' ) ) {
@@ -245,7 +245,7 @@ class AssetsTest extends TestCase {
 		$this->assertStringContainsString( '"p_gen":"wp"', $captured_js );
 		$this->assertStringContainsString( '"brum_site_id":"550e8400-e29b-41d4-a716-446655440000"', $captured_js );
 		$this->assertStringContainsString( 'beacon.example.com/catcher', $captured_js );
-		$bundle = 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.3.min.js';
+		$bundle = 'js/boomr/boomerang-1.850.60.cutting-edge.basicrum.4.min.js';
 		$this->assertFileExists( Helpers::get_asset_path( $bundle ) );
 		$this->assertStringContainsString( 'w.BOOMR.url = ' . wp_json_encode( Helpers::get_asset_url( $bundle ) ) . ';', $captured_js );
 		$this->assertStringContainsString( 'w.BOOMR.requireBodyForIframe = true;', $captured_js );
