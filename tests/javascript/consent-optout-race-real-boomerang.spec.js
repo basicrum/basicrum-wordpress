@@ -157,7 +157,7 @@ for ( const loaderPath of CONSENT_LOADER_VARIANTS ) {
 			expect( await page.evaluate( () => window.basicrumBoomerangConfig ) ).toBeNull();
 		} );
 
-		test( 'after an initial denial, Boomerang requests and sends Client Hints only on opt-in', async ( { context, page } ) => {
+		test( 'Boomerang requests and sends Client Hints only after the site\'s consent tool changes monitoring from denied to allowed', async ( { context, page } ) => {
 			const harness = await createLoaderHarness( page );
 			const gate = await installGatedRealBoomerang( page );
 			const hintRequests = await observeClientHints( page );
